@@ -52,7 +52,7 @@ export default function AboutPage() {
       color: "amber",
     },
     {
-      name: "Asma Roma",
+      name: "Asma Ruma",
       role: "Sustainability Lead",
       bio: "Integrating eco-friendly features",
       initials: "AR",
