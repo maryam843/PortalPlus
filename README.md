@@ -10,11 +10,9 @@
 ![PortalPlus Logo](/public/logo.png)
 
 
-[![Next.js](https://img.shields.io/badge/Next.js-14.0-black)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5-black)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-18.2-blue)](https://reactjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC)](https://tailwindcss.com/)
-[![Firebase](https://img.shields.io/badge/Firebase-9.0-FFCA28)](https://firebase.google.com/)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248)](https://www.mongodb.com/)
 [![Azure](https://img.shields.io/badge/Azure-Blob%20Storage-0078D4)](https://azure.microsoft.com/)
 [![Groq](https://img.shields.io/badge/Groq-Llama%203.3-F55036)](https://groq.com/)
@@ -77,11 +75,11 @@ To create an all-in-one platform that empowers UDST students to manage their aca
 ### **Certificate Repository**
 - Upload and store your academic certificates
 - Manage extracurricular achievements
-- Secure cloud storage for important documents
+- Cloud storage for important documents
 - Easy access to your credentials
 
 ### **Smart Search**
-- Live search across rental items and certificates, grouped by type
+- Search across sample rental items and certificates, grouped by type
 
 ### **User Profile**
 - Personal dashboard with eco points
@@ -95,7 +93,7 @@ To create an all-in-one platform that empowers UDST students to manage their aca
 
 | Technology | Purpose |
 |------------|---------|
-| **Next.js 14** | React framework with App Router and API routes |
+| **Next.js 15** | React framework with App Router and API routes |
 | **React 18** | UI library |
 | **Tailwind CSS** | Styling and responsive design |
 | **Framer Motion** | Animations and transitions |
@@ -112,7 +110,7 @@ To create an all-in-one platform that empowers UDST students to manage their aca
 ## Installation & Setup
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 20.19+
 - A MongoDB Atlas database, an Azure Storage account, and a Groq API key
 
 ### Step 1: Clone the repository
