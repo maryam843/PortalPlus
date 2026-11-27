@@ -96,7 +96,7 @@ export default function AboutPage() {
     {
       icon: <Shield className="w-6 h-6" />,
       title: "Privacy & Security",
-      description: "Your data is always protected",
+      description: "Passwords are stored as bcrypt hashes",
     },
     {
       icon: <Rocket className="w-6 h-6" />,
