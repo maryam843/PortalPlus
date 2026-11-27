@@ -13,3 +13,4 @@ public/uploads/certificates/*
 # secrets
 .env*
 !.env.example
+!.env.template
