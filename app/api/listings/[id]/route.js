@@ -98,7 +98,7 @@ export async function DELETE(req, { params }) {
       // no body sent
     }
 
-    const id = params.id;
+    const { id } = await params;
     console.log("DELETE id:", id);
     console.log("DELETE userId:", userId);
 
@@ -138,7 +138,7 @@ export async function PUT(req, { params }) {
     const client = await clientPromise;
     const db = client.db("portalplus");
 
-    const id = params.id;
+    const { id } = await params;
 
     // Remove fields that shouldn't be updated
     delete updatedData._id;
@@ -172,7 +172,7 @@ export async function GET(req, { params }) {
   try {
     const client = await clientPromise;
     const db = client.db("portalplus");
-    const item = await db.collection("listings").findOne({ _id: new ObjectId(params.id) });
+    const item = await db.collection("listings").findOne({ _id: new ObjectId((await params).id) });
     if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json({ ...item, _id: item._id.toString() });
   } catch (error) {
