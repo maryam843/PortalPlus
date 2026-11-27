@@ -4,3 +4,12 @@ node_modules/
 .DS_Store
 dist/
 build/
+
+# local data and uploads
+*.db
+public/uploads/certificates/*
+!public/uploads/certificates/.gitkeep
+
+# secrets
+.env*
+!.env.example
