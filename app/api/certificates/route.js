@@ -13,7 +13,12 @@ export async function GET(req) {
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret123');
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) {
+      console.error('JWT_SECRET is not set. Add it to .env.local.');
+      return NextResponse.json({ error: 'Server configuration error: JWT_SECRET is not set' }, { status: 500 });
+    }
+    const decoded = jwt.verify(token, jwtSecret);
     const userId = decoded.userId;
 
     const dbPath = path.join(process.cwd(), 'data', 'portalplus.db');
@@ -50,7 +55,12 @@ export async function DELETE(req) {
   try {
     const authHeader = req.headers.get('authorization');
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret123');
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) {
+      console.error('JWT_SECRET is not set. Add it to .env.local.');
+      return NextResponse.json({ error: 'Server configuration error: JWT_SECRET is not set' }, { status: 500 });
+    }
+    const decoded = jwt.verify(token, jwtSecret);
     const userId = decoded.userId;
 
     const { id } = await req.json();

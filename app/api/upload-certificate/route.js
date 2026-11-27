@@ -13,7 +13,12 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret123');
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) {
+      console.error('JWT_SECRET is not set. Add it to .env.local.');
+      return NextResponse.json({ error: 'Server configuration error: JWT_SECRET is not set' }, { status: 500 });
+    }
+    const decoded = jwt.verify(token, jwtSecret);
     const userId = decoded.userId;
 
     const formData = await request.formData();

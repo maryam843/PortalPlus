@@ -3,8 +3,6 @@ import User from "../../models/User";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET || "secret123";
-
 // SIGNUP
 export async function POST(req) {
   try {
@@ -65,9 +63,17 @@ export async function PUT(req) {
     }
 
     // create token
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) {
+      console.error("JWT_SECRET is not set. Add it to .env.local.");
+      return Response.json(
+        { success: false, error: "Server configuration error: JWT_SECRET is not set" },
+        { status: 500 }
+      );
+    }
     const token = jwt.sign(
       { userId: user._id, email: user.email, role: user.role },
-      JWT_SECRET,
+      jwtSecret,
       { expiresIn: "7d" }
     );
 
