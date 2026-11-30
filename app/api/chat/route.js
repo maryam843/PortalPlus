@@ -1,6 +1,6 @@
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const GROQ_URL     = "https://api.groq.com/openai/v1/chat/completions";
-const MODEL        = "llama-3.3-70b-versatile";
+const MODEL        = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
 const SAGE_PERSONA = `
 You are Sage 🌿, a warm, smart sustainability assistant for PortalPlus — a university campus app.
