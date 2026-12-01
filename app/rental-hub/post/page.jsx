@@ -222,6 +222,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Calculator, ArrowLeft, UploadCloud, X, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { authHeaders } from "../../../utils/authHeaders";
 
 /* ── Upload helper ── */
 async function uploadImageToAzure(file) {
@@ -330,7 +331,7 @@ export default function PostItemPage() {
       // 3. Save to MongoDB
       const res = await fetch("/api/listings", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(itemData),
       });
 

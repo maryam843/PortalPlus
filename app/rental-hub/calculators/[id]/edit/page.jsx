@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, UploadCloud, X, Loader2, Calculator, Coins, MapPin, Tag } from "lucide-react";
+import { authHeaders } from "../../../../../utils/authHeaders";
 
 async function uploadImageToAzure(file) {
   const formData = new FormData();
@@ -89,7 +90,7 @@ export default function EditCalculatorPage() {
 
       const res = await fetch(`/api/listings/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           ...form,
           image: imageUrl,

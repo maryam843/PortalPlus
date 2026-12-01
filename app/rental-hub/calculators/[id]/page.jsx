@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, MapPin, Coins, ShieldCheck, Calculator, Leaf } from "lucide-react";
+import { authHeaders } from "../../../../utils/authHeaders";
 
 export default function CalculatorDetailsPage() {
   const { id } = useParams();
@@ -34,7 +35,7 @@ export default function CalculatorDetailsPage() {
 
     await fetch(`/api/listings/${id}`, {
       method: "DELETE",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ userId: user?.id }),
     });
 

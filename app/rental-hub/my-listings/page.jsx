@@ -11,6 +11,7 @@ import {
   Plus,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { authHeaders } from "../../../utils/authHeaders";
 
 export default function MyListingsPage() {
   const [filter, setFilter] = useState("all"); // ✅ FIXED
@@ -76,9 +77,9 @@ export default function MyListingsPage() {
     try {
       const res = await fetch(`/api/listings/${id}`, {
         method: "DELETE",
-        headers: {
+        headers: authHeaders({
           "Content-Type": "application/json",
-        },
+        }),
         body: JSON.stringify({ userId: currentUser.id }),
       });
 

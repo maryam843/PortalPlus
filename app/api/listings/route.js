@@ -157,32 +157,27 @@
 // }
 import clientPromise from "../../../utils/mongodb"; // ✅ unchanged
 import { NextResponse } from "next/server";
+import { requireUser, authErrorResponse } from "../../../utils/requireUser";
 
-// ✅ CREATE LISTING (with user association)
+// Fields the client may not set: ownership and timestamps come from the server.
+const PROTECTED_FIELDS = ["_id", "userId", "userEmail", "createdAt", "updatedAt"];
+
 export async function POST(req) {
   try {
+    const user = requireUser(req);
     const body = await req.json();
+
+    const listing = { ...body };
+    PROTECTED_FIELDS.forEach((field) => delete listing[field]);
 
     const client = await clientPromise;
     const db = client.db("portalplus");
 
-    const { userId, userEmail, userName } = body;
-
-    if (!userId) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "User ID required. Please login first.",
-        },
-        { status: 401 }
-      );
-    }
-
     const newListing = {
-      ...body,
-      userId: String(userId), // 🔥 FIX (prevents mismatch later)
-      userEmail,
-      userName,
+      ...listing,
+      userId: user.userId,
+      userEmail: user.email,
+      userName: typeof body.userName === "string" ? body.userName : "",
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -194,6 +189,8 @@ export async function POST(req) {
       id: result.insertedId,
     });
   } catch (error) {
+    const authResponse = authErrorResponse(error);
+    if (authResponse) return authResponse;
     console.error("POST error:", error);
     return NextResponse.json(
       { success: false, error: error.message },
@@ -202,7 +199,6 @@ export async function POST(req) {
   }
 }
 
-// ✅ GET LISTINGS (filter by userId if provided)
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);

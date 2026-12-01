@@ -155,6 +155,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { ArrowLeft, UploadCloud, X, Loader2, BookOpen, Coins, MapPin, Tag, GraduationCap } from "lucide-react";
 import Link from "next/link";
+import { authHeaders } from "../../../../../utils/authHeaders";
 
 async function uploadImageToAzure(file) {
   const formData = new FormData();
@@ -245,7 +246,7 @@ export default function EditBookPage() {
 
       const res = await fetch(`/api/listings/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           ...form,
           image: imageUrl,

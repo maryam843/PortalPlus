@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { authHeaders } from "../../../../utils/authHeaders";
 
 export default function PostCalculatorPage() {
   const router = useRouter();
@@ -68,9 +69,9 @@ async function handleSubmit(e) {
 
   const res = await fetch("/api/listings", {
     method: "POST",
-    headers: {
+    headers: authHeaders({
       "Content-Type": "application/json",
-    },
+    }),
     body: JSON.stringify(listing),
   });
 
