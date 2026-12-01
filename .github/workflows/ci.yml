@@ -19,6 +19,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
         env:
           # Dummy local value so the build can load the database module. No real database is used.
