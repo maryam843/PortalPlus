@@ -2188,7 +2188,6 @@ prevScores[levelNum] = score;
 localStorage.setItem(`${userPrefix}pp_prev_scores`, JSON.stringify(prevScores));
       const optedIn = localStorage.getItem(`${userPrefix}pp_leaderboard_optin`) === "true";
       if (optedIn) {
-        const uid   = localStorage.getItem(`${userPrefix}pp_uid`) || "anon_" + Date.now();
         const dName = localStorage.getItem(`${userPrefix}pp_display_name`) || "Anonymous";
         const allData = Object.keys(localStorage).reduce((acc, k) => {
           if (k.startsWith(`${userPrefix}pp_`)) {
@@ -2204,7 +2203,7 @@ localStorage.setItem(`${userPrefix}pp_prev_scores`, JSON.stringify(prevScores));
         const ach = calculateAchievements(allData);
         const bdg = Object.values(ach).filter(Boolean).length + lvlsDone;
         writeLeaderboardEntry({
-          uid, displayName: dName, ecoPoints: pts,
+          displayName: dName, ecoPoints: pts,
           tierName: tierObj?.name || "Seedling",
           levelsCompleted: lvlsDone, badgeCount: bdg,
         });

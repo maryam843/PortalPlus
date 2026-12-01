@@ -3,17 +3,35 @@
  * Uses your existing MongoDB API instead of Firestore.
  */
 
+import { authHeaders } from "./authHeaders";
+
+// Writes the logged-in user's entry. The server takes the user id from the login token.
+// Returns true when the entry was saved.
 export async function writeLeaderboardEntry({
-  uid, displayName, ecoPoints, tierName, levelsCompleted, badgeCount
+  displayName, ecoPoints, tierName, levelsCompleted, badgeCount
 }) {
   try {
-    await fetch("/api/leaderboard", {
+    const res = await fetch("/api/leaderboard", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ uid, displayName, ecoPoints, tierName, levelsCompleted, badgeCount }),
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ displayName, ecoPoints, tierName, levelsCompleted, badgeCount }),
     });
+    const data = await res.json();
+    return res.ok && data.success === true;
   } catch (e) {
     console.warn("Leaderboard write failed:", e);
+    return false;
+  }
+}
+
+// Removes the logged-in user's entry (opt out).
+export async function removeLeaderboardEntry() {
+  try {
+    const res = await fetch("/api/leaderboard", { method: "DELETE", headers: authHeaders() });
+    return res.ok;
+  } catch (e) {
+    console.warn("Leaderboard remove failed:", e);
+    return false;
   }
 }
 

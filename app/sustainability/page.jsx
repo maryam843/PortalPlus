@@ -4,7 +4,7 @@ import Link from "next/link";
 import ProtectedRoute from "../../components/ProtectedRoute";
 import { useState, useEffect } from "react";
 import { CheckCircle } from "lucide-react";
-import { writeLeaderboardEntry } from "../../utils/leaderboard";
+import { writeLeaderboardEntry, removeLeaderboardEntry } from "../../utils/leaderboard";
 import { calculateEcoPoints, getCurrentEcoTier, calculateAchievements, ECO_TIERS } from "../../utils/gamification";
 
 const LEVEL_CONFIG = [
@@ -42,15 +42,10 @@ function LeaderboardOptIn({ data }) {
     const storedUser = JSON.parse(localStorage.getItem("user") || "null");
     const prefix     = storedUser?.id ? `u_${storedUser.id}_` : "";
 
-    let uid = localStorage.getItem(`${prefix}pp_uid`);
-    if (!uid) {
-      uid = "anon_" + Math.random().toString(36).slice(2) + Date.now();
-      localStorage.setItem(`${prefix}pp_uid`, uid);
+    if (!storedUser?.id || !localStorage.getItem("token")) {
+      alert("Please log in to join Eco Clash.");
+      return;
     }
-
-    localStorage.setItem(`${prefix}pp_leaderboard_optin`, "true");
-    localStorage.setItem(`${prefix}pp_display_name`, displayName.trim());
-    setOptedIn(true);
 
     const ecoPoints       = calculateEcoPoints(data);
     const tier            = getCurrentEcoTier(ecoPoints);
@@ -60,30 +55,30 @@ function LeaderboardOptIn({ data }) {
     const achievements = calculateAchievements(data);
     const badgeCount   = Object.values(achievements).filter(Boolean).length + levelsCompleted;
 
-    await writeLeaderboardEntry({
-      uid,
+    const ok = await writeLeaderboardEntry({
       displayName: displayName.trim(),
       ecoPoints,
       tierName: tier?.name || "Unaware",
       levelsCompleted,
       badgeCount,
     });
+    if (!ok) {
+      alert("Could not join Eco Clash. Please log in again and retry.");
+      return;
+    }
+
+    localStorage.setItem(`${prefix}pp_leaderboard_optin`, "true");
+    localStorage.setItem(`${prefix}pp_display_name`, displayName.trim());
+    setOptedIn(true);
     setSaved(true);
   }
 
 async function handleOptOut() {
   const storedUser = JSON.parse(localStorage.getItem("user") || "null");
   const prefix     = storedUser?.id ? `u_${storedUser.id}_` : "";
-  const uid        = localStorage.getItem(`${prefix}pp_uid`);
 
-  // Remove from MongoDB
-  if (uid) {
-    await fetch("/api/leaderboard", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ uid }),
-    });
-  }
+  // Remove from MongoDB (the server uses the logged-in user's id)
+  await removeLeaderboardEntry();
 
   localStorage.setItem(`${prefix}pp_leaderboard_optin`, "false");
   setOptedIn(false);

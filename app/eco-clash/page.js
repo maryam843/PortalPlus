@@ -16,7 +16,7 @@ export default function EcoClashPage() {
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user") || "null");
     const prefix     = storedUser?.id ? `u_${storedUser.id}_` : "";
-    const uid        = localStorage.getItem(`${prefix}pp_uid`) || "";
+    const uid        = storedUser?.id ? String(storedUser.id) : "";
     setCurrentUid(uid);
     load();
 

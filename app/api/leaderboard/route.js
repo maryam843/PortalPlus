@@ -1,5 +1,6 @@
 import { connectDB } from "../../lib/mongodb";
 import mongoose from "mongoose";
+import { requireUser, authErrorResponse } from "../../../utils/requireUser";
 
 // Define schema inline — no separate model file needed
 const leaderboardSchema = new mongoose.Schema({
@@ -35,15 +36,17 @@ export async function GET(req) {
   }
 }
 
-// POST — write or update a user's entry
+// POST: write or update the logged-in user's entry (uid comes from the token)
 export async function POST(req) {
   try {
+    const user = requireUser(req);
     await connectDB();
     const body = await req.json();
-    const { uid, displayName, ecoPoints, tierName, levelsCompleted, badgeCount } = body;
+    const { displayName, ecoPoints, tierName, levelsCompleted, badgeCount } = body;
+    const uid = user.userId;
 
-    if (!uid || !displayName) {
-      return Response.json({ success: false, error: "uid and displayName required" });
+    if (!displayName) {
+      return Response.json({ success: false, error: "displayName required" }, { status: 400 });
     }
 
     await Leaderboard.findOneAndUpdate(
@@ -54,22 +57,23 @@ export async function POST(req) {
 
     return Response.json({ success: true });
   } catch (err) {
+    const authResponse = authErrorResponse(err);
+    if (authResponse) return authResponse;
     console.error("Leaderboard POST error:", err);
     return Response.json({ success: false, error: err.message });
   }
 }
+
+// DELETE: remove the logged-in user's own entry (opt out)
 export async function DELETE(req) {
   try {
+    const user = requireUser(req);
     await connectDB();
-    const { uid } = await req.json();
-
-    if (!uid) {
-      return Response.json({ success: false, error: "uid required" });
-    }
-
-    await Leaderboard.findOneAndDelete({ uid });
+    await Leaderboard.findOneAndDelete({ uid: user.userId });
     return Response.json({ success: true });
   } catch (err) {
+    const authResponse = authErrorResponse(err);
+    if (authResponse) return authResponse;
     console.error("Leaderboard DELETE error:", err);
     return Response.json({ success: false, error: err.message });
   }
