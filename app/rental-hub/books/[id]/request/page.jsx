@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useState, useEffect } from "react";
+import { authHeaders } from "../../../../../utils/authHeaders";
 
 export default function BookRequestPage() {
   const params = useParams();
@@ -78,7 +79,7 @@ export default function BookRequestPage() {
     );
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (!pickupDate) {
@@ -93,52 +94,34 @@ export default function BookRequestPage() {
 
     setLoading(true);
 
-    // Get current user
+    // Get current user (for the display name only; the server takes the renter from the login token)
     const user = JSON.parse(localStorage.getItem("user") || "{}");
-    
-    // Calculate end date
-    const startDate = new Date(pickupDate);
-    const endDate = new Date(startDate);
-    endDate.setDate(endDate.getDate() + (weeks * 7));
 
-    // Create rental request
-    const rentalRequest = {
-      id: Date.now().toString(),
-      itemId: book._id,
-      itemTitle: book.title,
-      itemType: "book",
-      ownerId: book.userId,
-      ownerName: book.userName || "Book Owner",
-      ownerEmail: book.userEmail || "owner@example.com",
-      renterId: user.id || "user_001",
-      renterName: user.firstName ? `${user.firstName} ${user.lastName}` : "Student",
-      renterEmail: user.email || "renter@example.com",
-      duration: weeks === 1 ? "1week" : weeks === 2 ? "2weeks" : `${weeks}weeks`,
-      weeks: weeks,
-      startDate: pickupDate,
-      endDate: endDate.toISOString().split('T')[0],
-      totalPrice: total,
-      weeklyPrice: book.rentPrice,
-      message: notes,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-      location: book.location,
-    };
-
-    // Save to localStorage
-    const existingRequests = JSON.parse(localStorage.getItem("rental_requests") || "[]");
-    existingRequests.push(rentalRequest);
-    localStorage.setItem("rental_requests", JSON.stringify(existingRequests));
-
-    // Also save to user's sent requests
-    const myRequests = JSON.parse(localStorage.getItem(`my_requests_${user.email}`) || "[]");
-    myRequests.push(rentalRequest);
-    localStorage.setItem(`my_requests_${user.email}`, JSON.stringify(myRequests));
-
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/rental-requests", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          itemId: book._id,
+          weeks,
+          startDate: pickupDate,
+          message: notes,
+          renterName: user.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.error || "Could not send the request. Please try again.");
+        setLoading(false);
+        return;
+      }
       setLoading(false);
       setSubmitted(true);
-    }, 500);
+    } catch (error) {
+      console.error("Rental request failed:", error);
+      alert("Could not send the request. Please try again.");
+      setLoading(false);
+    }
   }
 
   // Get tomorrow's date as minimum

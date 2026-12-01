@@ -21,6 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { authHeaders } from "../utils/authHeaders";
 
 export default function Navbar({ onOpenChat }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -48,13 +49,16 @@ export default function Navbar({ onOpenChat }) {
       }
     };
 
-    const checkPendingRequests = (userData) => {
-      if (userData?.email) {
-        const allRequests = JSON.parse(localStorage.getItem("rental_requests") || "[]");
-        const pending = allRequests.filter(
-          req => req.ownerEmail === userData.email && req.status === "pending"
-        ).length;
-        setPendingRequestsCount(pending);
+    const checkPendingRequests = async (userData) => {
+      if (!userData || !localStorage.getItem("token")) return;
+      try {
+        const res = await fetch("/api/rental-requests?as=owner", { headers: authHeaders() });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          setPendingRequestsCount(data.requests.filter(req => req.status === "pending").length);
+        }
+      } catch (e) {
+        console.error("Error checking requests:", e);
       }
     };
 

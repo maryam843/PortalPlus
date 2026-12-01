@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle, XCircle, Clock, Bell } from "lucide-react";
+import { authHeaders } from "../../../utils/authHeaders";
 
 export default function IncomingRequestsPage() {
   const [requests, setRequests] = useState([]);
@@ -15,32 +16,37 @@ export default function IncomingRequestsPage() {
     return () => clearInterval(interval);
   }, []);
 
-  const loadRequests = () => {
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    const allRequests = JSON.parse(localStorage.getItem("rental_requests") || "[]");
-    
-    const ownerRequests = allRequests.filter(req => req.ownerEmail === user.email);
-    setRequests(ownerRequests);
-    
-    const pendingCount = ownerRequests.filter(req => req.status === "pending").length;
-    setNotificationCount(pendingCount);
-    
-    setLoading(false);
+  const loadRequests = async () => {
+    try {
+      const res = await fetch("/api/rental-requests?as=owner", { headers: authHeaders() });
+      const data = await res.json();
+      const ownerRequests = res.ok && data.success ? data.requests : [];
+      setRequests(ownerRequests);
+      setNotificationCount(ownerRequests.filter(req => req.status === "pending").length);
+    } catch (error) {
+      console.error("Could not load requests:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleStatusUpdate = (requestId, newStatus) => {
-    const allRequests = JSON.parse(localStorage.getItem("rental_requests") || "[]");
-    const updatedRequests = allRequests.map(req => 
-      req.id === requestId ? { ...req, status: newStatus } : req
-    );
-    localStorage.setItem("rental_requests", JSON.stringify(updatedRequests));
-    
-    // Clear notification for this request
-    const notifiedRequests = JSON.parse(localStorage.getItem("notified_requests") || "[]");
-    const updatedNotified = notifiedRequests.filter(id => id !== requestId);
-    localStorage.setItem("notified_requests", JSON.stringify(updatedNotified));
-    
-    alert(`Request ${newStatus === "approved" ? "approved" : "declined"}!`);
+  const handleStatusUpdate = async (requestId, newStatus) => {
+    try {
+      const res = await fetch(`/api/rental-requests/${requestId}`, {
+        method: "PATCH",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ status: newStatus }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.error || "Could not update the request.");
+      } else {
+        alert(`Request ${newStatus === "approved" ? "approved" : "declined"}!`);
+      }
+    } catch (error) {
+      console.error("Could not update request:", error);
+      alert("Could not update the request.");
+    }
     loadRequests();
   };
 

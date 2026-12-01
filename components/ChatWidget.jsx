@@ -7,6 +7,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Leaf, Loader2, RefreshCw, Send, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { authHeaders } from "../utils/authHeaders";
 
 
 
@@ -163,8 +164,16 @@ const savedScores = JSON.parse(localStorage.getItem(`${userPrefix}pp_level_score
 const unlockedUpTo = parseInt(localStorage.getItem(`${userPrefix}pp_unlocked_up_to`) || "0");
 
 // Rental activity
-const allRentals = JSON.parse(localStorage.getItem("rental_requests") || "[]");
-const myRentals = allRentals.filter(r => r.renterEmail === storedUser?.email);
+let myRentals = [];
+if (localStorage.getItem("token")) {
+  try {
+    const rentalsRes = await fetch("/api/rental-requests?as=renter", { headers: authHeaders() });
+    const rentalsData = await rentalsRes.json();
+    if (rentalsRes.ok && rentalsData.success) myRentals = rentalsData.requests;
+  } catch {
+    // rental count is optional context for the assistant
+  }
+}
 
 // Eco points (recalculate inline)
 let ecoPoints = 0;

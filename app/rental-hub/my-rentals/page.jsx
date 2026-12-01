@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Calculator, Clock, CheckCircle, XCircle, AlertCircle, Trash2 } from "lucide-react";
+import { authHeaders } from "../../../utils/authHeaders";
 
 export default function MyRentalsPage() {
   const [activeTab, setActiveTab] = useState("pending");
@@ -13,26 +14,38 @@ export default function MyRentalsPage() {
     loadRentals();
   }, []);
 
-  const loadRentals = () => {
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    const allRequests = JSON.parse(localStorage.getItem("rental_requests") || "[]");
-    
-    // Filter requests where user is the renter
-    const userRentals = allRequests.filter(req => req.renterEmail === user.email);
-    setRentals(userRentals);
-    setLoading(false);
+  const loadRentals = async () => {
+    try {
+      const res = await fetch("/api/rental-requests?as=renter", { headers: authHeaders() });
+      const data = await res.json();
+      setRentals(res.ok && data.success ? data.requests : []);
+    } catch (error) {
+      console.error("Could not load rentals:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // ✅ Cancel rental request
-  const handleCancelRequest = (requestId) => {
+  const handleCancelRequest = async (requestId) => {
     if (!confirm("Are you sure you want to cancel this rental request?")) return;
-    
-    const allRequests = JSON.parse(localStorage.getItem("rental_requests") || "[]");
-    const updatedRequests = allRequests.filter(req => req.id !== requestId);
-    localStorage.setItem("rental_requests", JSON.stringify(updatedRequests));
-    
+
+    try {
+      const res = await fetch(`/api/rental-requests/${requestId}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.error || "Could not cancel the request.");
+      } else {
+        alert("Rental request cancelled successfully!");
+      }
+    } catch (error) {
+      console.error("Could not cancel request:", error);
+      alert("Could not cancel the request.");
+    }
     loadRentals();
-    alert("Rental request cancelled successfully!");
   };
 
   const getStatusBadge = (status) => {

@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useState, useEffect } from "react";
+import { authHeaders } from "../../../../../utils/authHeaders";
 
 export default function CalculatorRequestPage() {
   const params = useParams();
@@ -72,7 +73,7 @@ export default function CalculatorRequestPage() {
     );
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (!pickupDate) {
@@ -87,41 +88,34 @@ export default function CalculatorRequestPage() {
 
     setLoading(true);
 
+    // Get current user (for the display name only; the server takes the renter from the login token)
     const user = JSON.parse(localStorage.getItem("user") || "{}");
-    const startDate = new Date(pickupDate);
-    const endDate = new Date(startDate);
-    endDate.setDate(endDate.getDate() + (weeks * 7));
 
-    const rentalRequest = {
-      id: Date.now().toString(),
-      itemId: calculator._id,
-      itemTitle: `${calculator.brand} ${calculator.model}`,
-      itemType: "calculator",
-      ownerId: calculator.userId,
-      ownerName: calculator.userName || "Calculator Owner",
-      ownerEmail: calculator.userEmail || "owner@example.com",
-      renterId: user.id || "user_001",
-      renterName: user.firstName ? `${user.firstName} ${user.lastName}` : "Student",
-      renterEmail: user.email || "renter@example.com",
-      weeks: weeks,
-      startDate: pickupDate,
-      endDate: endDate.toISOString().split('T')[0],
-      totalPrice: total,
-      weeklyPrice: calculator.rentPrice,
-      message: notes,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-      location: calculator.location,
-    };
-
-    const existingRequests = JSON.parse(localStorage.getItem("rental_requests") || "[]");
-    existingRequests.push(rentalRequest);
-    localStorage.setItem("rental_requests", JSON.stringify(existingRequests));
-
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/rental-requests", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          itemId: calculator._id,
+          weeks,
+          startDate: pickupDate,
+          message: notes,
+          renterName: user.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.error || "Could not send the request. Please try again.");
+        setLoading(false);
+        return;
+      }
       setLoading(false);
       setSubmitted(true);
-    }, 500);
+    } catch (error) {
+      console.error("Rental request failed:", error);
+      alert("Could not send the request. Please try again.");
+      setLoading(false);
+    }
   }
 
   const tomorrow = new Date();
