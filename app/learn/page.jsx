@@ -1631,7 +1631,8 @@ function LevelSelectScreen({ unlockedUpTo, levelScores, onSelectLevel }) {
       <div className="mb-6 text-center">
         <h3 className="text-lg font-bold text-gray-900 mb-1">Your Learning Journey</h3>
         <p className="text-sm text-gray-500">
-          Complete each level to unlock the next. Pass the quiz at 70%+ to advance.
+          Complete each level to unlock the next. Pass each quiz at its pass mark to advance:{" "}
+          {LEVELS.map((l, i) => `Level ${i + 1} ${l.passMark}%`).join(", ")}.
         </p>
       </div>
 
