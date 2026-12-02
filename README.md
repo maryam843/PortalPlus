@@ -1,5 +1,3 @@
-﻿
-
 <div align="center">
 
   # PortalPlus
@@ -15,7 +13,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC)](https://tailwindcss.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248)](https://www.mongodb.com/)
 [![Azure](https://img.shields.io/badge/Azure-Blob%20Storage-0078D4)](https://azure.microsoft.com/)
-[![Groq](https://img.shields.io/badge/Groq-Llama%203.3-F55036)](https://groq.com/)
+[![Groq](https://img.shields.io/badge/Groq-gpt--oss--120b-F55036)](https://groq.com/)
 
 *A smart eco-aesthetic hub connecting sustainability initiatives, campus resources, and student achievements at UDST*
 
@@ -55,7 +53,7 @@ To create an all-in-one platform that empowers UDST students to manage their aca
 - Live top-50 ranking, refreshed every 30 seconds
 
 ### **Sage: AI Sustainability Assistant**
-- Chatbot powered by Groq (Llama 3.3 70B)
+- Chatbot powered by Groq (gpt-oss-120b)
 - Personalised answers using your quiz progress, points and tier
 - Quick actions: eco tips, footprint check, quiz me, my progress
 
@@ -83,9 +81,8 @@ To create an all-in-one platform that empowers UDST students to manage their aca
 
 ### **User Profile**
 - Personal dashboard with eco points
-- Academic information tracking
+- Edit your name and program
 - Certificate management
-- Account settings and preferences
 
 ---
 
@@ -101,7 +98,7 @@ To create an all-in-one platform that empowers UDST students to manage their aca
 | **SQLite** | Certificate records |
 | **Azure Blob Storage** | Certificate files and rental images |
 | **JWT + bcrypt** | Authentication |
-| **Groq API (Llama 3.3 70B)** | Sage AI assistant |
+| **Groq API (gpt-oss-120b)** | Sage AI assistant |
 | **react-zoom-pan-pinch** | Interactive campus map |
 | **Lucide Icons** | Icon set |
 
@@ -115,7 +112,7 @@ To create an all-in-one platform that empowers UDST students to manage their aca
 
 ### Step 1: Clone the repository
 ```
-git clone https://github.com/hananam696/PortalPlus.git
+git clone https://github.com/maryam843/PortalPlus.git
 cd PortalPlus
 ```
 
@@ -126,7 +123,7 @@ npm install
 
 ### Step 3: Add environment variables
 Copy `.env.template` to `.env.local` and fill in your own values
-(MongoDB URI, JWT secret, Azure connection string and container names, Groq API key).
+(MongoDB URI, JWT secret, Azure connection string and container names, Groq API key, and optionally the Groq model, default gpt-oss-120b).
 Never commit `.env.local`.
 
 ### Step 4: Run the app
