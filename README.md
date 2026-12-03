@@ -2,7 +2,7 @@
 
   # PortalPlus
   
-*UDST Capstone Project · April 2026 · Supervised by Dr. Mostafa Hamadi*
+*UDST Capstone Project · April 2026*
    
   
 ![PortalPlus Logo](/public/logo.png)
@@ -32,10 +32,10 @@ https://github.com/user-attachments/assets/f587ac51-fbb4-495a-abdd-5e1d09f83b5c
 
 ## About PortalPlus
 
-PortalPlus is a comprehensive student platform designed specifically for UDST (University of Doha for Science and Technology) students. It combines sustainability tracking, resource sharing, campus navigation, and certificate management into one seamless experience.
+UDST (University of Doha for Science and Technology) students buy textbooks they use for one term, keep certificates in scattered places, and have few practical ways to learn green IT. PortalPlus is a team-built student platform that puts sustainability learning, textbook and calculator sharing, campus navigation and certificate storage in one place.
 
 ### Mission
-To create an all-in-one platform that empowers UDST students to manage their academic life, access campus resources, stay organized, and connect with campus opportunities—built by students, for students.
+To give UDST students one platform to manage their academic life, access campus resources, stay organized and connect with campus opportunities, built by students for students.
 
 ---
 
@@ -45,12 +45,12 @@ To create an all-in-one platform that empowers UDST students to manage their aca
 
 ### **EcoQuest: Sustainability Learning**
 - 5-level course (Planet First → Impact Maker) with 50 topics and quizzes
-- Levels unlock as you pass each quiz
+- Each level opens after you pass the previous level's quiz
 - Eco points, 5 tiers and achievement badges based on your results
 
 ### **Eco Clash Leaderboard**
 - Opt in with a display name and compete on eco points
-- Live top-50 ranking, refreshed every 30 seconds
+- Top-50 ranking, refreshed every 30 seconds
 
 ### **Sage: AI Sustainability Assistant**
 - Chatbot powered by Groq (gpt-oss-120b)
@@ -134,9 +134,26 @@ Then open http://localhost:3000
 
 ---
 
+## Testing
+
+21 Vitest API tests (listings, leaderboard and rental requests) run against an in-memory MongoDB. GitHub Actions runs them and `npm run build` on every push.
+
+```
+npm test
+```
+
+## Limitations
+
+- Search runs over built-in sample items and certificates, not over the listings collection.
+- Sage followed injected instructions in 2 of 2 prompt-injection tests, and the chat route has no per-user rate limit.
+- The upload and chat routes are not fully token-checked, the login token is kept in localStorage, and quiz progress and profile edits stay in one browser.
+- Demo numbers on the About page are sample content, not usage data.
+
+---
+
 ## Team
 
-Supervised by **Dr. Mostafa Hamadi**, University of Doha for Science and Technology.
+Supervisor: Dr. Mostafa Hamadi
 
 Aisha Uddin · Asma Ruma · Hanan Ahmed Moosa · [Maryam Mahaboob](https://github.com/maryam843) · Rabiya Ishaq · Rawana Poovathingal
 
@@ -149,4 +166,4 @@ Aisha Uddin · Asma Ruma · Hanan Ahmed Moosa · [Maryam Mahaboob](https://githu
 [View slides](https://canva.link/l7s5tabz5knbzf8)
 
 
-*This platform was informed by our scoping review of sustainability education in IT (16 studies, PRISMA-ScR) and a 61-response student survey.*
+*This platform was informed by our scoping review of sustainability education in IT (16 studies, PRISMA-ScR) and a student survey the team ran to shape the features.*
